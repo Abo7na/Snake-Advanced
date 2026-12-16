@@ -1,0 +1,7 @@
+{
+  "name": "snake-advanced",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Responsive Snake arcade game built with vanilla JavaScript",
+  "scripts": { "check": "node --check index.js" }
+}
