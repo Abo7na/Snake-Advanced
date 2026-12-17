@@ -12,18 +12,64 @@ function reset(){snakes=[];foods=[];particles=[];player=makeSnake("أنت",WORLD
 function spawnFood(x=rand(35,WORLD.w-35),y=rand(35,WORLD.h-35),value=1){foods.push({x,y,r:rand(3.2,5.4),value,color:Math.random()<.12?"#ffe36b":["#ff68c7","#a96cff","#65e4db","#ff9958","#a5ef72"][Math.floor(Math.random()*5)]})}
 function turn(s,target,dt){let d=angleDiff(s.angle,target),max=(s.player?3.6:2.1)*dt;s.angle+=clamp(d,-max,max)}
 function steer(x,y){if(!player||state!=="playing")return;let a=Math.atan2(y,x);if(Math.hypot(x,y)>.12)player.target=a}
-function update(dt,now){for(const s of snakes){if(!s.alive)continue;if(!s.player){s.think-=dt;if(s.think<=0){s.think=rand(.45,1.3);let nearest=null,nd=1e9;for(const f of foods){let d=(f.x-s.x)**2+(f.y-s.y)**2;if(d<nd){nd=d;nearest=f}}if(nearest&&Math.random()<.78)s.target=Math.atan2(nearest.y-s.y,nearest.x-s.x);else s.target+=rand(-1.6,1.6);for(const other of snakes){if(other===s||!other.alive)continue;let d=dist(s,other);if(d<100)s.target=Math.atan2(s.y-other.y,s.x-other.x)+rand(-.4,.4)}}}else{let desired=player.target;turn(s,desired,dt)}
-if(!s.player)turn(s,s.target,dt);
-let speed=s.speed*(s.player&&boost?1.65:1);
-let nx=s.x+Math.cos(s.angle)*speed*dt,ny=s.y+Math.sin(s.angle)*speed*dt;
-if(nx<25||ny<25||nx>WORLD.w-25||ny>WORLD.h-25){if(s.player){endGame();return}else{s.target=Math.atan2(WORLD.h/2-s.y,WORLD.w/2-s.x);turn(s,s.target,dt);nx=clamp(s.x+Math.cos(s.angle)*speed*dt,25,WORLD.w-25);ny=clamp(s.y+Math.sin(s.angle)*speed*dt,25,WORLD.h-25)}}
-s.x=nx;s.y=ny;s.points.unshift({x:nx,y:ny});let spacing=5.5,needed=s.length;while(s.points.length>needed)s.points.pop();
-if(s.player&&boost&&s.length>10&&Math.random()<dt*4){s.length--;if(Math.random()<.3)spawnFood(s.x-Math.cos(s.angle)*14,s.y-Math.sin(s.angle)*14,.5)}
-}
-for(let i=foods.length-1;i>=0;i--){let f=foods[i];for(const s of snakes){if(!s.alive)continue;if(Math.hypot(s.x-f.x,s.y-f.y)<s.radius+f.r+4){s.score+=f.value*10;s.length+=f.value>.8?1:0.4;if(s.player){ui.score.textContent=Math.floor(s.score);ui.length.textContent=Math.floor(s.length);if(s.score>best){best=Math.floor(s.score);localStorage.setItem("snake-advanced-best",best);ui.best.textContent=best}if(f.value>1)showToast("مكافأة ذهبية +30")}burst(f.x,f.y,f.color,7);foods.splice(i,1);spawnFood();break}}}
-for(const s of snakes){if(!s.alive)continue;for(const other of snakes){if(!other.alive)continue;let start=other===s?Math.floor(35):8;for(let j=start;j<other.points.length;j+=3){let p=other.points[j];if(Math.hypot(s.x-p.x,s.y-p.y)<s.radius+other.radius*.62){if(s.player){endGame();return}else{killSnake(s);break}}}}}
-particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.life-=dt*1.7}
-camera.x+=(player.x-W/2-camera.x)*Math.min(1,dt*2.4);camera.y+=(player.y-H/2-camera.y)*Math.min(1,dt*2.4);
+function update(dt,now){
+ dt=Math.max(1/120,Math.min(.04,dt||1/60));
+ if(player&&player.alive){
+  turn(player,player.target,dt);
+  const speed=player.speed*(boost?1.65:1);
+  const nx=player.x+Math.cos(player.angle)*speed*dt;
+  const ny=player.y+Math.sin(player.angle)*speed*dt;
+  if(nx<25||ny<25||nx>WORLD.w-25||ny>WORLD.h-25){endGame();return}
+  player.x=nx;player.y=ny;
+  player.points.unshift({x:nx,y:ny});
+  while(player.points.length>player.length)player.points.pop();
+  if(boost&&player.length>10&&Math.random()<dt*4){player.length--;if(Math.random()<.3)spawnFood(player.x-Math.cos(player.angle)*14,player.y-Math.sin(player.angle)*14,.5)}
+ }
+ for(const s of snakes){
+  if(!s.alive||s.player)continue;
+  s.think-=dt;
+  if(s.think<=0){
+   s.think=rand(.45,1.3);
+   let nearest=null,nd=1e9;
+   for(const f of foods){const d=(f.x-s.x)**2+(f.y-s.y)**2;if(d<nd){nd=d;nearest=f}}
+   if(nearest&&Math.random()<.78)s.target=Math.atan2(nearest.y-s.y,nearest.x-s.x);else s.target+=rand(-1.6,1.6);
+   for(const other of snakes){if(other===s||!other.alive)continue;if(dist(s,other)<100)s.target=Math.atan2(s.y-other.y,s.x-other.x)+rand(-.4,.4)}
+  }
+  turn(s,s.target,dt);
+  const speed=s.speed,nx=s.x+Math.cos(s.angle)*speed*dt,ny=s.y+Math.sin(s.angle)*speed*dt;
+  if(nx<25||ny<25||nx>WORLD.w-25||ny>WORLD.h-25){s.target=Math.atan2(WORLD.h/2-s.y,WORLD.w/2-s.x);turn(s,s.target,dt)}
+  s.x=clamp(s.x+Math.cos(s.angle)*speed*dt,25,WORLD.w-25);
+  s.y=clamp(s.y+Math.sin(s.angle)*speed*dt,25,WORLD.h-25);
+  s.points.unshift({x:s.x,y:s.y});while(s.points.length>s.length)s.points.pop();
+ }
+ for(let i=foods.length-1;i>=0;i--){
+  const f=foods[i];
+  for(const s of snakes){
+   if(!s.alive)continue;
+   if(Math.hypot(s.x-f.x,s.y-f.y)<s.radius+f.r+4){
+    s.score+=f.value*10;s.length+=f.value>.8?1:.4;
+    if(s.player){ui.score.textContent=Math.floor(s.score);ui.length.textContent=Math.floor(s.length);if(s.score>best){best=Math.floor(s.score);localStorage.setItem("snake-advanced-best",best);ui.best.textContent=best}if(f.value>1)showToast("مكافأة ذهبية +30")}
+    burst(f.x,f.y,f.color,7);foods.splice(i,1);spawnFood();break;
+   }
+  }
+ }
+ for(const s of snakes){
+  if(!s.alive)continue;
+  for(const other of snakes){
+   if(!other.alive)continue;
+   const start=other===s?Math.floor(35):8;
+   for(let j=start;j<other.points.length;j+=3){
+    const p=other.points[j];
+    if(Math.hypot(s.x-p.x,s.y-p.y)<s.radius+other.radius*.62){
+     if(s.player){endGame();return}else{killSnake(s);break}
+    }
+   }
+  }
+ }
+ particles=particles.filter(p=>p.life>0);
+ for(const p of particles){p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.life-=dt*1.7}
+ camera.x+=(player.x-W/2-camera.x)*Math.min(1,dt*2.4);
+ camera.y+=(player.y-H/2-camera.y)*Math.min(1,dt*2.4);
 }
 function killSnake(s){s.alive=false;for(let i=0;i<s.points.length;i+=3){let p=s.points[i];spawnFood(p.x+rand(-8,8),p.y+rand(-8,8),1)}showToast(s.name+" خرج من المنافسة");}
 function endGame(){if(state!=="playing")return;state="over";boost=false;ui.title.textContent="انتهت الجولة!";ui.copy.textContent="نتيجتك "+Math.floor(player.score)+" نقطة. أفضل نتيجة "+best+". هل تحاول من جديد؟";ui.start.innerHTML='العب مرة أخرى <span>←</span>';ui.overlay.classList.remove("hidden");ui.status.textContent="انتهت الجولة"}
