@@ -1,34 +1,20 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#142f3b"><meta name="description" content="Snake Advanced — a smooth snake arena game.">
-<title>Snake Advanced Arena</title><link rel="stylesheet" href="./style.css?v=2">
-</head>
-<body>
-<main class="game">
-  <canvas id="gameCanvas" aria-label="ساحة لعبة الثعبان"></canvas>
-  <header class="hud">
-    <div class="brand"><span class="brand-icon">S</span><span>Snake <b>Advanced</b></span></div>
-    <div class="score-pill"><small>النتيجة</small><strong id="scoreValue">0</strong></div>
-    <div class="best-pill"><small>أفضل نتيجة</small><b id="bestValue">0</b></div>
-    <button class="hud-btn" id="soundBtn" aria-label="الصوت">♫</button>
-    <button class="hud-btn" id="pauseBtn" aria-label="إيقاف مؤقت">Ⅱ</button>
-  </header>
-  <section class="leaderboard" aria-label="المتصدرون"><div class="leader-title">♛ المتصدرون</div><ol id="leaderList"></ol></section>
-  <div class="arena-info"><span class="live-dot"></span><span id="statusText">الساحة جاهزة</span><span>•</span><span id="lengthValue">4</span><span>جزء</span></div>
-  <div class="mobile-controls">
-    <div class="joystick" id="joystick"><div class="joy-ring"></div><div class="joy-knob" id="joyKnob"></div></div>
-    <button class="boost" id="boostBtn"><span>➤</span><b>تسريع</b></button>
-  </div>
-  <div class="desktop-help">حرّك المؤشر أو استخدم الأسهم • اضغط مطولاً للتسريع</div>
-  <div class="overlay" id="overlay"><div class="modal">
-    <div class="modal-mark">🐍</div><p class="kicker">SNAKE ADVANCED ARENA</p><h1 id="overlayTitle">ادخل الساحة!</h1>
-    <p id="overlayCopy">اجمع الكرات، كبر حجمك، ونافس الثعابين الأخرى. تجنب الاصطدام بها!</p>
-    <button class="play-btn" id="startBtn">ابدأ اللعب <span>←</span></button>
-    <small>تحكم باللمس أو الماوس أو لوحة المفاتيح</small>
-  </div></div>
-  <div class="toast" id="toast"></div>
-</main>
-<script src="./index.js?v=6" defer></script>
-</body></html>
+<meta name="theme-color" content="#a6e2e4"><meta name="description" content="Snake Advanced — لعبة الثعبان.">
+<title>Snake Advanced Arena</title><link rel="stylesheet" href="./style.css?v=10">
+</head><body><main id="game" class="game">
+<canvas id="arena" aria-label="ساحة لعبة الثعبان"></canvas>
+<header class="hud"><div class="brand"><span class="brand-icon">S</span><span>Snake <b>Advanced</b></span></div>
+<div class="stat"><small>النتيجة</small><strong id="score">0</strong></div><div class="stat best"><small>أفضل نتيجة</small><strong id="best">0</strong></div>
+<button class="icon-btn" id="sound" aria-label="الصوت">♫</button><button class="icon-btn" id="pause" aria-label="إيقاف مؤقت">Ⅱ</button></header>
+<div class="arena-tag"><i></i><span id="modeLabel">الساحة المباشرة</span><b>•</b><span id="length">24 جزء</span></div>
+<aside class="leaderboard"><div class="leader-title">♛ المتصدرون</div><ol id="leaders"></ol></aside>
+<div class="mobile-controls"><button class="boost" id="boost" aria-label="تسريع"><span>➤</span><b>تسريع</b></button>
+<div class="joystick" id="joystick" aria-label="عصا التحكم"><div class="joy-base"></div><div class="joy-knob" id="knob"></div></div></div>
+<div class="desktop-help">حرّك عصا التحكم أو استخدم الأسهم • اضغط مطولاً للتسريع</div>
+<div class="overlay" id="overlay"><section class="modal"><div class="modal-mark">🐍</div><p class="eyebrow">SNAKE ADVANCED</p>
+<h1 id="modalTitle">استعد للتحدي!</h1><p id="modalText">اجمع الكرات المضيئة، كبر أفعاك، وتجنب الاصطدام بالثعابين والحدود.</p>
+<div class="mode-picker"><button class="mode-choice selected" data-mode="arena"><b>الساحة</b><small>حدود آمنة للمنافسة</small></button><button class="mode-choice" data-mode="adventure"><b>المغامرة</b><small>اعبر من طرف إلى آخر</small></button></div>
+<button class="play-btn" id="start">ابدأ اللعب <span>←</span></button><small class="hint">التحكم باللمس أو الماوس أو لوحة المفاتيح</small></section></div>
+<div class="toast" id="toast"></div></main><script src="./index.js?v=10" defer></script></body></html>
