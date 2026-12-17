@@ -30,3 +30,5 @@ Open `index.html` in a modern browser or serve this folder with any static file 
 4. Open the published Pages URL when deployment completes.
 
 No server or API keys are needed.
+
+Deployment artifacts are uniquely named per run and attempt to prevent duplicate artifact conflicts.
