@@ -8,7 +8,7 @@ const names=["Habibi","Milica","Capricorn","Nattmara","Rex","Luna","Player 84","
 const skins=["#ff9859","#f6c64e","#b58aff","#f47f9b","#52c6e8","#75d88d","#f0a2e8","#ffcf7a","#78a7ff"];
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 function makeSnake(name,x,y,color,isPlayer=false){let s={name,x,y,angle:rand(0,TAU),speed:isPlayer?205:rand(95,125),color,player:isPlayer,score:0,radius: isPlayer?13:rand(10,13),length:isPlayer?22:Math.floor(rand(12,27)),points:[],target:rand(0,TAU),think:0,alive:true};for(let i=0;i<s.length;i++)s.points.push({x:x-Math.cos(s.angle)*i*5.5,y:y-Math.sin(s.angle)*i*5.5});return s}
-function reset(){snakes=[];foods=[];particles=[];player=makeSnake("أنت",WORLD.w/2,WORLD.h/2,"#ff9b32",true);player.angle=-Math.PI/2;player.target=player.angle;player.points=[];for(let i=0;i<player.length;i++)player.points.push({x:player.x,y:player.y+i*5.5});snakes.push(player);for(let i=0;i<13;i++){let x=rand(120,WORLD.w-120),y=rand(120,WORLD.h-120);if(dist({x,y},player)<430){x=rand(100,WORLD.w-100);y=rand(100,WORLD.h-100)}snakes.push(makeSnake(names[i%names.length],x,y,skins[i%skins.length]));}for(let i=0;i<420;i++)spawnFood();ui.score.textContent="0";ui.length.textContent=player.length;ui.status.textContent="الساحة مباشرة";updateLeaders()}
+function reset(){snakes=[];foods=[];particles=[];player=makeSnake("أنت",WORLD.w/2,WORLD.h/2,"#ff9b32",true);camera.x=player.x-W/2;camera.y=player.y-H/2;player.angle=-Math.PI/2;player.target=player.angle;player.points=[];for(let i=0;i<player.length;i++)player.points.push({x:player.x,y:player.y+i*5.5});snakes.push(player);for(let i=0;i<13;i++){let x=rand(120,WORLD.w-120),y=rand(120,WORLD.h-120);if(dist({x,y},player)<430){x=rand(100,WORLD.w-100);y=rand(100,WORLD.h-100)}snakes.push(makeSnake(names[i%names.length],x,y,skins[i%skins.length]));}for(let i=0;i<420;i++)spawnFood();ui.score.textContent="0";ui.length.textContent=player.length;ui.status.textContent="الساحة مباشرة";updateLeaders()}
 function spawnFood(x=rand(35,WORLD.w-35),y=rand(35,WORLD.h-35),value=1){foods.push({x,y,r:rand(3.2,5.4),value,color:Math.random()<.12?"#ffe36b":["#ff68c7","#a96cff","#65e4db","#ff9958","#a5ef72"][Math.floor(Math.random()*5)]})}
 function turn(s,target,dt){let d=angleDiff(s.angle,target),max=(s.player?3.6:2.1)*dt;s.angle+=clamp(d,-max,max)}
 function steer(x,y){if(!player||state!=="playing")return;let a=Math.atan2(y,x);if(Math.hypot(x,y)>.12)player.target=a}
@@ -78,7 +78,31 @@ function showToast(t){ui.toast.textContent=t;ui.toast.classList.add("show");clea
 function updateLeaders(){let sorted=snakes.filter(s=>s.alive).sort((a,b)=>b.length-a.length).slice(0,10);ui.leaders.innerHTML=sorted.map((s,i)=>'<li class="'+(s.player?'me':'')+'"><span class="rank">'+(i+1)+'.</span><span class="name">'+s.name+'</span><span class="points">'+Math.floor(s.length*10)+'</span></li>').join("")}
 function drawBackground(){ctx.fillStyle="#a5dfe3";ctx.fillRect(0,0,W,H);let ox=-camera.x%90,oy=-camera.y%90;ctx.strokeStyle="rgba(255,255,255,.19)";ctx.lineWidth=1.2;for(let x=ox-90;x<W+90;x+=90)for(let y=oy-90;y<H+90;y+=90){ctx.beginPath();for(let k=0;k<6;k++){let a=Math.PI/3*k,px=x+Math.cos(a)*43,py=y+Math.sin(a)*43;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.stroke()}let g=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,Math.max(W,H)*.8);g.addColorStop(0,"rgba(255,255,255,.03)");g.addColorStop(1,"rgba(19,95,113,.12)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawFood(f){let x=f.x-camera.x,y=f.y-camera.y;if(x<-20||y<-20||x>W+20||y>H+20)return;ctx.save();ctx.shadowColor=f.color;ctx.shadowBlur=12;let g=ctx.createRadialGradient(x-f.r*.3,y-f.r*.4,1,x,y,f.r*1.5);g.addColorStop(0,"#fff");g.addColorStop(.35,f.color);g.addColorStop(1,f.color);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,f.r,0,TAU);ctx.fill();ctx.restore()}
-function drawSnake(s){if(!s.alive||!s.points.length)return;ctx.save();for(let i=s.points.length-1;i>=0;i--){let p=s.points[i],x=p.x-camera.x,y=p.y-camera.y;if(x<-40||y<-40||x>W+40||y>H+40)continue;let t=i/s.points.length,r=s.radius*(1-t*.23);ctx.fillStyle=s.color;ctx.shadowColor=i<3?s.color:"transparent";ctx.shadowBlur=i<3?10:0;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}let h=s.points[0],x=h.x-camera.x,y=h.y-camera.y;ctx.shadowBlur=0;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(x,y,s.radius+1,0,TAU);ctx.fill();let ex=x+Math.cos(s.angle)*s.radius*.45,ey=y+Math.sin(s.angle)*s.radius*.45,side=s.radius*.42;for(let q of [-1,1]){let px=ex-Math.sin(s.angle)*side*q,py=ey+Math.cos(s.angle)*side*q;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(px,py,3.8,0,TAU);ctx.fill();ctx.fillStyle="#163b42";ctx.beginPath();ctx.arc(px+Math.cos(s.angle)*1.5,py+Math.sin(s.angle)*1.5,1.8,0,TAU);ctx.fill()}ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#226b79aa";ctx.strokeText(s.name,x,y-s.radius-12);ctx.fillStyle="#fff";ctx.fillText(s.name,x,y-s.radius-12);ctx.restore()}
+function drawSnake(s){
+ if(!s.alive)return;
+ const pts=s.points&&s.points.length?s.points:[{x:s.x,y:s.y}];
+ ctx.save();
+ ctx.lineCap="round";ctx.lineJoin="round";
+ if(pts.length>1){
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x-camera.x,pts[0].y-camera.y);
+  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x-camera.x,pts[i].y-camera.y);
+  ctx.strokeStyle=s.color;ctx.lineWidth=s.radius*1.85;ctx.shadowColor=s.color;ctx.shadowBlur=s.player?12:5;ctx.stroke();
+ }
+ const h=pts[0],x=h.x-camera.x,y=h.y-camera.y;
+ ctx.shadowColor=s.color;ctx.shadowBlur=12;ctx.fillStyle=s.color;
+ ctx.beginPath();ctx.arc(x,y,s.radius+1,0,TAU);ctx.fill();
+ ctx.shadowBlur=0;
+ const ex=x+Math.cos(s.angle)*s.radius*.38,ey=y+Math.sin(s.angle)*s.radius*.38,side=s.radius*.4;
+ for(const q of [-1,1]){
+  const px=ex-Math.sin(s.angle)*side*q,py=ey+Math.cos(s.angle)*side*q;
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(px,py,Math.max(3.2,s.radius*.29),0,TAU);ctx.fill();
+  ctx.fillStyle="#163b42";ctx.beginPath();ctx.arc(px+Math.cos(s.angle)*1.5,py+Math.sin(s.angle)*1.5,Math.max(1.7,s.radius*.13),0,TAU);ctx.fill();
+ }
+ ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#226b79aa";
+ ctx.strokeText(s.name,x,y-s.radius-12);ctx.fillStyle="#fff";ctx.fillText(s.name,x,y-s.radius-12);
+ ctx.restore();
+}
 function draw(){drawBackground();ctx.save();for(const f of foods)drawFood(f);for(const s of snakes)drawSnake(s);for(const p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x-camera.x,p.y-camera.y,2.7*p.life,0,TAU);ctx.fill()}ctx.globalAlpha=1;ctx.restore();if(player){ctx.strokeStyle="#fff8";ctx.lineWidth=2;ctx.strokeRect(25-camera.x,25-camera.y,WORLD.w-50,WORLD.h-50)}}
 function frame(now){let dt=Math.min(.04,(now-last)/1000||0);last=now;if(state==="playing"){update(dt,now);if(Math.floor(now/500)!==Math.floor((now-dt*1000)/500))updateLeaders()}draw();requestAnimationFrame(frame)}
 function start(){reset();state="playing";ui.overlay.classList.add("hidden");last=performance.now()}
