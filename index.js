@@ -8,7 +8,7 @@ const names=["Habibi","Milica","Capricorn","Nattmara","Rex","Luna","Player 84","
 const skins=["#ff9859","#f6c64e","#b58aff","#f47f9b","#52c6e8","#75d88d","#f0a2e8","#ffcf7a","#78a7ff"];
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 function makeSnake(name,x,y,color,isPlayer=false){let s={name,x,y,angle:rand(0,TAU),speed:isPlayer?205:rand(95,125),color,player:isPlayer,score:0,radius: isPlayer?13:rand(10,13),length:isPlayer?22:Math.floor(rand(12,27)),points:[],target:rand(0,TAU),think:0,alive:true};for(let i=0;i<s.length;i++)s.points.push({x:x-Math.cos(s.angle)*i*5.5,y:y-Math.sin(s.angle)*i*5.5});return s}
-function reset(){snakes=[];foods=[];particles=[];player=makeSnake("أنت",WORLD.w/2,WORLD.h/2,"#ff9b32",true);camera.x=player.x-W/2;camera.y=player.y-H/2;player.angle=-Math.PI/2;player.target=player.angle;player.points=[];for(let i=0;i<player.length;i++)player.points.push({x:player.x,y:player.y+i*5.5});snakes.push(player);for(let i=0;i<13;i++){let x=rand(120,WORLD.w-120),y=rand(120,WORLD.h-120);if(dist({x,y},player)<430){x=rand(100,WORLD.w-100);y=rand(100,WORLD.h-100)}snakes.push(makeSnake(names[i%names.length],x,y,skins[i%skins.length]));}for(let i=0;i<420;i++)spawnFood();ui.score.textContent="0";ui.length.textContent=player.length;ui.status.textContent="الساحة مباشرة";updateLeaders()}
+function reset(){snakes=[];foods=[];particles=[];player=makeSnake("أنت",WORLD.w/2,WORLD.h/2,"#ff9b32",true);camera.x=player.x-W/2;camera.y=player.y-H/2;player.angle=-Math.PI/2;player.target=player.angle;player.points=[];for(let i=0;i<player.length;i++)player.points.push({x:player.x,y:player.y+i*5.5});player.invulnerableUntil=performance.now()+8000;snakes.push(player);for(let i=0;i<13;i++){let x,y,tries=0;do{x=rand(120,WORLD.w-120);y=rand(120,WORLD.h-120);tries++}while(tries<80&&(dist({x,y},player)<650||snakes.some(s=>dist({x,y},s)<230)));snakes.push(makeSnake(names[i%names.length],x,y,skins[i%skins.length]));}for(let i=0;i<420;i++)spawnFood();ui.score.textContent="0";ui.length.textContent=player.length;ui.status.textContent="الساحة مباشرة";updateLeaders()}
 function spawnFood(x=rand(35,WORLD.w-35),y=rand(35,WORLD.h-35),value=1){foods.push({x,y,r:rand(3.2,5.4),value,color:Math.random()<.12?"#ffe36b":["#ff68c7","#a96cff","#65e4db","#ff9958","#a5ef72"][Math.floor(Math.random()*5)]})}
 function turn(s,target,dt){let d=angleDiff(s.angle,target),max=(s.player?3.6:2.1)*dt;s.angle+=clamp(d,-max,max)}
 function steer(x,y){if(!player||state!=="playing")return;let a=Math.atan2(y,x);if(Math.hypot(x,y)>.12)player.target=a}
@@ -17,10 +17,16 @@ function update(dt,now){
  if(player&&player.alive){
   turn(player,player.target,dt);
   const speed=player.speed*(boost?1.65:1);
-  const nx=player.x+Math.cos(player.angle)*speed*dt;
-  const ny=player.y+Math.sin(player.angle)*speed*dt;
-  if(nx<25||ny<25||nx>WORLD.w-25||ny>WORLD.h-25){endGame();return}
-  player.x=nx;player.y=ny;
+  let nx=player.x+Math.cos(player.angle)*speed*dt;
+  let ny=player.y+Math.sin(player.angle)*speed*dt;
+  const margin=260;
+  if(nx<margin||ny<margin||nx>WORLD.w-margin||ny>WORLD.h-margin){
+   player.target=Math.atan2(WORLD.h/2-player.y,WORLD.w/2-player.x);
+   turn(player,player.target,dt);
+   nx=player.x+Math.cos(player.angle)*speed*dt;
+   ny=player.y+Math.sin(player.angle)*speed*dt;
+  }
+  player.x=clamp(nx,25,WORLD.w-25);player.y=clamp(ny,25,WORLD.h-25);
   player.points.unshift({x:nx,y:ny});
   while(player.points.length>player.length)player.points.pop();
   if(boost&&player.length>10&&Math.random()<dt*4){player.length--;if(Math.random()<.3)spawnFood(player.x-Math.cos(player.angle)*14,player.y-Math.sin(player.angle)*14,.5)}
@@ -61,7 +67,7 @@ function update(dt,now){
    for(let j=start;j<other.points.length;j+=3){
     const p=other.points[j];
     if(Math.hypot(s.x-p.x,s.y-p.y)<s.radius+other.radius*.62){
-     if(s.player){endGame();return}else{killSnake(s);break}
+     if(s.player){if(now<(player.invulnerableUntil||0))continue;endGame();return}else{killSnake(s);break}
     }
    }
   }
