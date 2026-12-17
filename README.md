@@ -1,34 +1,23 @@
 # Snake Advanced
 
-A responsive, mobile-first Snake arcade game built with vanilla HTML, CSS and JavaScript. No build step or runtime dependencies are required.
-
-## Play
-Open `index.html` in a modern browser or serve this folder with any static file server.
-
-## Controls
-- Arrow keys / WASD: steer
-- Space: hold to boost
-- P or Escape: pause
-- Touch: on-screen joystick and boost button
+A complete mobile-first snake arena game rebuilt with vanilla HTML, CSS and JavaScript. No build step, backend, API key or external dependency is required.
 
 ## Modes
-- **Arena:** walls are dangerous.
-- **Adventure:** wrap around the edges.
+- Arena: bounded arena with continuous movement and AI opponents.
+- Adventure: wrap-around world.
 
-## Features
-- Responsive canvas rendering with device-pixel-ratio support
-- Keyboard and pointer/touch controls
-- Fruit and golden fruit scoring
-- Magnet, score multiplier and shield power-ups
-- Local best-score persistence
-- Pause and sound toggle
+## Controls
+- Touch: drag the on-screen joystick to steer.
+- Boost: hold the boost button.
+- Desktop: arrows / WASD, mouse steering, Space to boost.
+- Pause: P, Escape, or the pause button.
 
-## Publish with GitHub Pages
-1. Open **Settings → Pages**.
-2. Select **Deploy from a branch**.
-3. Choose **main** and **/(root)**, then Save.
-4. Open the published Pages URL when deployment completes.
+## Game systems
+- Fixed-timestep simulation for stable movement.
+- Smooth camera tracking and interpolated snake body segments.
+- Touch pointer capture with persistent heading after releasing the joystick.
+- Food, golden food, scoring, local best score and AI leaderboard.
+- Mobile-safe responsive HUD and controls.
+- No network calls or external runtime dependencies.
 
-No server or API keys are needed.
-
-Deployment artifacts are uniquely named per run and attempt to prevent duplicate artifact conflicts.
+Open index.html in a modern browser or serve this directory as static files. GitHub Actions deploys the root directory to GitHub Pages on every push to main.
